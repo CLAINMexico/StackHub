@@ -266,6 +266,104 @@ services:
       retries: 10
       start_period: 60s
 
+  # ===============================================================================
+  # Redis
+  # ===============================================================================
+  redis:
+    <<: *common
+    profiles: ["redis"]
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}redis
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-redis
+    build:
+      provenance: false
+      context: ./docker/redis
+      args:
+        REDIS_VERSION: ${REDIS_VERSION}
+    # Guarda cada cambio en disco, para conservar los datos aunque se apague de golpe.
+    command: ["redis-server", "--appendonly", "yes"]
+    networks:
+      backend:
+        aliases:
+          - ${REDIS_HOST}
+    environment:
+      TZ: ${TZ}
+    ports:
+      - "${BIND_ADDRESS}:${REDIS_PORT}:6379"
+    volumes:
+      - ${REDIS_DATA}:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ===============================================================================
+  # Mailpit: recibe los correos de prueba, nunca los envía
+  # ===============================================================================
+  mailpit:
+    <<: *common
+    profiles: ["mailpit"]
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mailpit
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mailpit
+    build:
+      provenance: false
+      context: ./docker/mailpit
+      args:
+        MAILPIT_VERSION: ${MAILPIT_VERSION}
+    networks:
+      backend:
+        aliases:
+          - ${MAIL_HOST}
+    environment:
+      TZ: ${TZ}
+      MP_DATABASE: /data/mailpit.db
+      # Acepta cualquier usuario y password, también sin cifrado.
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    ports:
+      - "${BIND_ADDRESS}:${MAIL_PORT}:1025"
+      - "${BIND_ADDRESS}:${MAIL_WEB_PORT}:8025"
+    volumes:
+      # La imagen ya incluye su propia revisión de estado (healthcheck).
+      - ${MAILPIT_DATA}:/data
+
+  # ===============================================================================
+  # MinIO: archivos compatibles con Amazon S3
+  # ===============================================================================
+  minio:
+    <<: *common
+    profiles: ["minio"]
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}minio
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-minio
+    build:
+      provenance: false
+      context: ./docker/minio
+      args:
+        MINIO_VERSION: ${MINIO_VERSION}
+    command: ["server", "/data", "--console-address", ":9001"]
+    networks:
+      backend:
+        aliases:
+          - ${MINIO_HOST}
+    environment:
+      TZ: ${TZ}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # La API no redirige a la consola: cada una tiene su propia dirección.
+      MINIO_BROWSER_REDIRECT: "false"
+    ports:
+      - "${BIND_ADDRESS}:${MINIO_API_PORT}:9000"
+      - "${BIND_ADDRESS}:${MINIO_CONSOLE_PORT}:9001"
+    volumes:
+      - ${MINIO_DATA}:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 # =================================================================================
 # Red interna: los contenedores se encuentran entre sí por el nombre del servicio.
 # =================================================================================
@@ -278,9 +376,12 @@ networks:
 volumes:
   # Configuración de Git, llaves SSH e historial. La comparten php y node.
   dev_home:
-  # Datos de las bases. Cada uno se usa solo si su variable *_DATA de .env tiene ese
+  # Datos de las bases y servicios. Cada uno se usa solo si su variable *_DATA de .env tiene ese
   # nombre, en lugar de una carpeta.
   postgres_data:
   mysql_data:
   mssql_data:
   mongo_data:
+  redis_data:
+  mailpit_data:
+  minio_data:

@@ -1,5 +1,34 @@
 # CHANGELOG | StackHub
 
+## **`v.0.4.0`**
+
+### Resumen
+
+Se agregan los servicios de apoyo de **`StackHub`**: **Redis**, **Mailpit** y **MinIO**, cada uno en su propio contenedor.
+
+---
+
+### Cambios
+
+- Se agregan los contenedores **redis**, **mailpit** y **minio** en **compose.yaml**.
+- Se actualiza **MinIO** a la imagen de **Silo**, su continuación por la comunidad.
+- Se agrega la sección **Redis, Mailpit y MinIO** en **README.md**.
+
+---
+
+### Mejoras
+
+- Se permite elegir los servicios de apoyo en `COMPOSE_PROFILES`.
+- Se guardan los datos de los servicios de apoyo en volúmenes de Docker.
+
+---
+
+### Correcciones
+
+- No aplica.
+
+---
+
 ## **`v.0.3.0`**
 
 ### Resumen

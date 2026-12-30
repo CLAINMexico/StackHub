@@ -60,6 +60,9 @@ La primera vez tarda varios minutos, porque descarga y construye las imágenes.
 | `mysql` | MySQL | `localhost`, puerto `3306` |
 | `mssql` | SQL Server | `localhost`, puerto `1433` |
 | `mongo` | MongoDB | `localhost`, puerto `27017` |
+| `redis` | Redis | `localhost`, puerto `6379` |
+| `mailpit` | Mailpit | http://localhost:8025 |
+| `minio` | MinIO | http://localhost:9001 (consola) y http://localhost:9000 (API S3) |
 
 | Para | Comando |
 |---|---|
@@ -196,6 +199,20 @@ Los respaldos quedan en la carpeta `backups` de cada base, dentro de `VOLUMES_PA
 
 **Antes de cambiar la versión de una base, haz un respaldo.** Una versión mayor nueva puede no abrir los datos de la anterior.
 
+### Redis, Mailpit y MinIO
+
+También se eligen en `COMPOSE_PROFILES`. Desde tu código en `php` o `node` usa estos datos:
+
+| Servicio | Servidor | Acceso |
+|---|---|---|
+| Redis | `redis`, puerto `6379` | Sin password |
+| Mailpit (SMTP) | `mailpit`, puerto `1025` | Sin usuario, password ni cifrado |
+| MinIO (S3) | `http://minio:9000` | `MINIO_ROOT_USER` y `MINIO_ROOT_PASSWORD` de `.env` |
+
+- **Mailpit** guarda los correos que envían tus proyectos y nunca los entrega. Revísalos en http://localhost:8025.
+- **MinIO** no trae buckets: crea el primero en la consola, http://localhost:9001. En tu cliente S3 usa la región `us-east-1` y activa las rutas con el bucket (`use_path_style_endpoint` en Laravel).
+- **Con tu propio host y HTTPS:** agrégalos a [`APACHE_HOSTS`](#hosts-locales-con-https), uno por página: `mi-correo.test=mailpit:8025,mi-minio.test=minio:9001,mi-s3.test=minio:9000`. Redis no lo necesita, porque no tiene página web.
+
 ### Git
 
 Los dos contenedores comparten la configuración de Git y las llaves SSH. Solo se configura una vez, desde cualquiera de ellos:
@@ -222,7 +239,7 @@ Son las únicas variables que siempre se deben cambiar. Usa diagonales normales 
 | macOS | `"/Users/usuario/projects"` | `"/Users/usuario/volumes"` | `"/Users/usuario/certs"` |
 
 - **`PROJECTS_PATH`**: carpeta donde están tus proyectos.
-- **`VOLUMES_PATH`**: carpeta donde se guardan los datos y respaldos de los servicios.
+- **`VOLUMES_PATH`**: carpeta donde se guardan los respaldos de las bases de datos.
 - **`CERTS_PATH`**: carpeta donde se guardan los certificados HTTPS. Puede estar vacía.
 
 Dentro de `VOLUMES_PATH` crea estas carpetas:
@@ -231,23 +248,17 @@ Dentro de `VOLUMES_PATH` crea estas carpetas:
 Volumes
 ├── MicrosoftSQL
 │   └── backups
-├── Mailpit
-│   └── data
-├── MinIO
-│   └── data
 ├── MongoDB
 │   └── backups
 ├── MySQL
 │   └── backups
-├── PostgreSQL
-│   └── backups
-└── Redis
-    └── data
+└── PostgreSQL
+    └── backups
 ```
 
-Los datos de las bases se guardan en volúmenes administrados por Docker, y sus respaldos en `VOLUMES_PATH`.
+Los datos de todos los servicios se guardan en volúmenes administrados por Docker, y los respaldos de las bases en `VOLUMES_PATH`.
 
-**Precaución:** `docker compose down -v` borra los datos de las bases. `docker compose down`, sin `-v`, los conserva.
+**Precaución:** `docker compose down -v` borra los datos de las bases, Redis, Mailpit y MinIO. `docker compose down`, sin `-v`, los conserva.
 
 En Windows y macOS no guardes los datos de las bases en una carpeta: PostgreSQL y MongoDB pueden fallar, y todas escriben más lento. En Linux sí puedes hacerlo, por ejemplo con `POSTGRES_DATA="${VOLUMES_PATH}/PostgreSQL/data"`. Elígelo antes de guardar información, porque cambiarlo no mueve los datos.
 
@@ -261,11 +272,15 @@ Si un puerto ya está ocupado en tu equipo, cambia la variable `*_PORT` correspo
 
 `MSSQL_PASSWORD` necesita 8 caracteres o más y al menos 3 de estos 4 tipos: mayúsculas, minúsculas, números y símbolos. Si no cumple, SQL Server no arranca.
 
+### Usuario y password de MinIO
+
+`MINIO_ROOT_USER` necesita 3 caracteres o más, y `MINIO_ROOT_PASSWORD`, 8 o más. Si no cumplen, MinIO no arranca.
+
 ### Variables opcionales
 
 | Variable | Cuándo cambiarla |
 |---|---|
-| `COMPOSE_PROFILES` | Bases de datos que se levantan, separadas con comas: `postgres`, `mysql`, `mssql` y `mongo`. |
+| `COMPOSE_PROFILES` | Bases y servicios que se levantan, separados con comas: `postgres`, `mysql`, `mssql`, `mongo`, `redis`, `mailpit` y `minio`. |
 | `MSSQL_MEMORY_LIMIT_MB` y `MONGO_CACHE_SIZE_GB` | Memoria máxima de SQL Server (al menos `2000`) y de la caché de MongoDB. |
 | `CONTAINER_PREFIX` | Si necesitas un prefijo en los contenedores, por ejemplo `mi-prefijo-php`. Quita el `#` para activarla. |
 | `BIND_ADDRESS` | `127.0.0.1` permite conexiones solo desde tu equipo. Usa `0.0.0.0` para permitir otros equipos de tu red. |
