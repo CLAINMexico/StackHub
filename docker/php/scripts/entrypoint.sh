@@ -59,6 +59,10 @@ SITE
     else
         # Carpeta dentro de PROJECTS_PATH, por ejemplo mi-app/public.
         echo "    DocumentRoot \"/var/www/html/$2\""
+        # La carpeta de proyectos completa muestra también el dashboard.
+        if [[ "$2" == "." ]]; then
+            echo "    Include /etc/apache2/stackhub-dashboard.conf"
+        fi
     fi
 }
 

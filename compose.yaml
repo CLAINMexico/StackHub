@@ -31,7 +31,7 @@ services:
   php:
     <<: *common
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}php
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-php
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-php:${PHP_VERSION}
     build:
       # Sin estos metadatos, reconstruir sin cambios da la misma imagen y los contenedores
       # conservan su nombre de imagen.
@@ -44,6 +44,7 @@ services:
         PHP_REDIS_VERSION: ${PHP_REDIS_VERSION}
         PHP_MONGODB_VERSION: ${PHP_MONGODB_VERSION}
         PHP_SQLSRV_VERSION: ${PHP_SQLSRV_VERSION}
+        UIKIT_VERSION: ${UIKIT_VERSION}
         DEV_UID: ${DEV_UID}
         DEV_GID: ${DEV_GID}
     environment:
@@ -54,6 +55,28 @@ services:
       PHP_MAX_EXECUTION_TIME: ${PHP_MAX_EXECUTION_TIME}
       PHP_SHORT_OPEN_TAG: ${PHP_SHORT_OPEN_TAG}
       APACHE_HOSTS: ${APACHE_HOSTS}
+      # Datos que muestra el dashboard. No agregues passwords: phpinfo() los mostraría.
+      APACHE_HTTP_PORT: ${APACHE_HTTP_PORT}
+      APACHE_HTTPS_PORT: ${APACHE_HTTPS_PORT}
+      COMPOSE_PROFILES: ${COMPOSE_PROFILES}
+      DASHBOARD_DB_HOST: ${DASHBOARD_DB_HOST}
+      NODE_VERSION: ${NODE_VERSION}
+      PNPM_VERSION: ${PNPM_VERSION}
+      NODE_PORT: ${NODE_PORT}
+      POSTGRES_VERSION: ${POSTGRES_VERSION}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      MYSQL_VERSION: ${MYSQL_VERSION}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MSSQL_VERSION: ${MSSQL_VERSION}
+      MSSQL_PORT: ${MSSQL_PORT}
+      MONGO_VERSION: ${MONGO_VERSION}
+      MONGO_PORT: ${MONGO_PORT}
+      REDIS_VERSION: ${REDIS_VERSION}
+      REDIS_PORT: ${REDIS_PORT}
+      MAILPIT_VERSION: ${MAILPIT_VERSION}
+      MAIL_WEB_PORT: ${MAIL_WEB_PORT}
+      MINIO_VERSION: ${MINIO_VERSION}
+      MINIO_CONSOLE_PORT: ${MINIO_CONSOLE_PORT}
     ports:
       - "${BIND_ADDRESS}:${APACHE_HTTP_PORT}:80"
       - "${BIND_ADDRESS}:${APACHE_HTTPS_PORT}:443"
@@ -75,7 +98,7 @@ services:
   node:
     <<: *common
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}node
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-node
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-node:${NODE_VERSION}
     build:
       provenance: false
       context: ./docker/node
@@ -111,7 +134,7 @@ services:
     <<: *common
     profiles: ["postgres"]
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}postgres
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-postgres
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-postgres:${POSTGRES_VERSION}
     build:
       provenance: false
       context: ./docker/postgres
@@ -148,7 +171,7 @@ services:
     <<: *common
     profiles: ["mysql"]
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mysql
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mysql
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mysql:${MYSQL_VERSION}
     build:
       provenance: false
       context: ./docker/mysql
@@ -185,7 +208,7 @@ services:
     <<: *common
     profiles: ["mssql"]
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mssql
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mssql
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mssql:${MSSQL_VERSION}
     build:
       provenance: false
       context: ./docker/mssql
@@ -232,7 +255,7 @@ services:
     <<: *common
     profiles: ["mongo"]
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mongo
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mongo
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mongo:${MONGO_VERSION}
     build:
       provenance: false
       context: ./docker/mongo
@@ -273,7 +296,7 @@ services:
     <<: *common
     profiles: ["redis"]
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}redis
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-redis
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-redis:${REDIS_VERSION}
     build:
       provenance: false
       context: ./docker/redis
@@ -305,7 +328,7 @@ services:
     <<: *common
     profiles: ["mailpit"]
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mailpit
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mailpit
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mailpit:${MAILPIT_VERSION}
     build:
       provenance: false
       context: ./docker/mailpit
@@ -335,7 +358,7 @@ services:
     <<: *common
     profiles: ["minio"]
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}minio
-    image: ${COMPOSE_PROJECT_NAME:-stackhub}-minio
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-minio:${MINIO_VERSION}
     build:
       provenance: false
       context: ./docker/minio

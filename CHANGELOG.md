@@ -1,5 +1,36 @@
 # CHANGELOG | StackHub
 
+## **`v.0.5.0`**
+
+### Resumen
+
+Se agrega el dashboard de **`StackHub`**, hecho con **UIkit** e incluido en el contenedor **php**.
+
+---
+
+### Cambios
+
+- Se agrega la página principal, con la versión, la dirección y el estado de cada servicio.
+- Se agrega la página **Proyectos**, con el tipo, la ruta y la última modificación de cada carpeta, además de un buscador y un filtro por tipo.
+- Se agrega la página **phpinfo**, con la configuración y las extensiones de PHP.
+- Se agregan las variables `UIKIT_VERSION` y `DASHBOARD_DB_HOST` en **.env.example**.
+- Se agrega la sección **Dashboard** en **README.md**.
+
+---
+
+### Mejoras
+
+- Se agrega la versión al nombre de las imágenes, por ejemplo `stackhub-postgres:19.0`.
+- Se dejan de registrar en los logs de **php** las revisiones automáticas de estado.
+
+---
+
+### Correcciones
+
+- No aplica.
+
+---
+
 ## **`v.0.4.0`**
 
 ### Resumen

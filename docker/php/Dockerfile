@@ -90,11 +90,27 @@ RUN pie install "phpredis/phpredis:${PHP_REDIS_VERSION}"; \
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
 # ---------------------------------------------------------------------------------
+# Dashboard de StackHub
+# ---------------------------------------------------------------------------------
+# Se guarda fuera de /var/www/html, porque ahí se monta tu carpeta de proyectos. UIkit
+# se incluye en la imagen para que funcione sin internet.
+ARG UIKIT_VERSION
+RUN mkdir -p /opt/stackhub/dashboard/uikit; \
+    curl -fsSL "https://registry.npmjs.org/uikit/-/uikit-${UIKIT_VERSION}.tgz" \
+        | tar -xz -C /opt/stackhub/dashboard/uikit --strip-components=2 \
+            package/dist/css/uikit.min.css \
+            package/dist/js/uikit.min.js \
+            package/dist/js/uikit-icons.min.js
+COPY dashboard /opt/stackhub/dashboard
+RUN chmod -R a+rX /opt/stackhub
+
+# ---------------------------------------------------------------------------------
 # Configuración de PHP y Apache
 # ---------------------------------------------------------------------------------
 RUN cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 COPY config/stackhub.ini $PHP_INI_DIR/conf.d/zz-stackhub.ini
 COPY apache/stackhub.conf /etc/apache2/sites-available/000-default.conf
+COPY apache/dashboard.conf /etc/apache2/stackhub-dashboard.conf
 RUN a2enmod headers proxy proxy_http rewrite ssl vhost_alias
 
 # Prepara los certificados y los hosts locales cada vez que arranca el contenedor.

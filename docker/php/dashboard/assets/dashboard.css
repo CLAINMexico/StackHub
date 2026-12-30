@@ -1,0 +1,167 @@
+/* =================================================================================
+   Dashboard de StackHub
+   =================================================================================
+   UIkit define la estructura. Aquí solo están los colores de StackHub, el modo oscuro
+   y los detalles que UIkit no incluye (clases sh-*).
+   ================================================================================= */
+
+:root {
+  --background: #f4f7fa;
+  --surface: #fff;
+  --text: #182033;
+  --muted: #5b6b82;
+  --border: #e3e9f0;
+  --code: #edf2f7;
+  --tint: #e5f4fc;
+  --accent: #0079b8;
+  --skeleton: #dfe6ee;
+  --shine: #f3f6fa;
+  --on: #1c7a4d;
+  --off: #b3401f;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #0f1724;
+  --surface: #182235;
+  --text: #e8eef6;
+  --muted: #9fb0c5;
+  --border: #2a374d;
+  --code: #22304a;
+  --tint: #1d3350;
+  --accent: #38b6f5;
+  --skeleton: #293750;
+  --shine: #3d4e6d;
+  --on: #4fd6a0;
+  --off: #ff9b7a;
+  color-scheme: dark;
+}
+
+/* Colores sobre los componentes de UIkit */
+html,
+body { background: var(--background); color: var(--text); }
+.uk-h4 { color: var(--text); }
+.uk-text-muted { color: var(--muted) !important; }
+.uk-card-default { background: var(--surface); color: var(--text); }
+.uk-navbar-container:not(.uk-navbar-transparent) { background: var(--surface); }
+.uk-navbar-item,
+.uk-navbar-toggle,
+.uk-navbar-nav > li > a { min-height: 70px; color: var(--muted); font-size: 16px; text-transform: none; }
+.uk-navbar-nav > li:hover > a,
+.uk-navbar-nav > li.uk-active > a { color: var(--accent); }
+/* Línea debajo de la opción activa */
+.uk-navbar-nav > li > a { position: relative; }
+.uk-navbar-nav > li.uk-active > a::after { content: ""; position: absolute; right: 0; bottom: 16px; left: 0; height: 2px; border-radius: 2px; background: var(--accent); }
+.uk-offcanvas-bar { background: #182033; }
+.uk-button { border-radius: 5px; text-transform: none; }
+.uk-button-primary { background: #0079b8; color: #fff; }
+.uk-button-primary:hover { background: #00669c; }
+.uk-button-default { border-color: var(--border); color: var(--text); }
+.uk-button-default:hover { border-color: var(--accent); color: var(--accent); }
+.uk-search-default .uk-search-input { border-color: var(--border); border-radius: 5px; background: var(--surface); color: var(--text); }
+.uk-label { color: #fff; text-transform: none; }
+.uk-table th { color: var(--muted); font-size: 14px; text-transform: none; }
+.uk-table-divider > :not(:first-child) > tr,
+.uk-table-divider > :first-child > tr:not(:first-child),
+.uk-table-divider > tr:not(:first-child) { border-color: var(--border); }
+:not(pre) > code { padding: 2px 6px; border-radius: 4px; background: var(--code); color: var(--text); font-size: 13px; }
+
+/* Navbar */
+.sh-logo img { margin-right: 12px; background: radial-gradient(circle, #fff 42%, transparent 43%); }
+.sh-name { width: 141px; height: 25px; background: url("nombre-claro.png") center / contain no-repeat; }
+.sh-line { height: 3px; background: linear-gradient(90deg, #00c8f8, #0090d9 45%, #ff8c1a 80%, #ff6500); }
+.sh-theme { padding: 0 0 0 15px; border: 0; background: none; cursor: pointer; }
+.sh-theme:hover { color: var(--accent); }
+.sh-refresh { padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.sh-refresh:hover { color: var(--accent); }
+.uk-navbar-nav .sh-refresh { min-height: 70px; }
+
+/* Menú de celular */
+.uk-offcanvas-bar .uk-nav > li > a,
+.uk-offcanvas-bar .sh-refresh { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; color: #c3cfde; font: inherit; text-align: left; }
+.uk-offcanvas-bar .uk-nav > li > a:hover,
+.uk-offcanvas-bar .sh-refresh:hover { color: #fff; }
+.uk-offcanvas-bar .uk-nav > li.uk-active > a { color: #38b6f5; }
+
+/* Giro del botón de actualizar */
+.sh-loading .sh-refresh { color: var(--accent); }
+.sh-loading .sh-refresh svg { animation: sh-spin .8s linear infinite; }
+/* "from" es necesario: UIkit ya aplica una transformación a sus iconos. */
+@keyframes sh-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.sh-sun { display: none; }
+[data-theme="dark"] .sh-name { background-image: url("nombre-oscuro.png"); }
+[data-theme="dark"] .sh-moon { display: none; }
+[data-theme="dark"] .sh-sun { display: inline-block; }
+
+/* Encabezado de cada página */
+.sh-hero { padding: 44px 0 116px; background: linear-gradient(110deg, #182033, #1b4a63 55%, #387088); }
+.sh-hero,
+.sh-hero p { color: #d3e2ec; }
+.sh-hero h1,
+.sh-number { color: #fff; font-weight: 600; }
+.sh-number { font-size: 34px; line-height: 1.15; }
+.sh-pull { margin-top: -78px; }
+
+/* Cards de los servicios */
+.sh-icon { padding: 9px; background: var(--tint); color: var(--accent); }
+.sh-status { padding: 3px 11px; border-radius: 20px; background: var(--muted); color: var(--surface); }
+.sh-status::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.sh-on { background: var(--on); }
+.sh-off { background: var(--off); }
+.sh-actions { gap: 6px; min-height: 30px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+.sh-host { padding: 3px 7px; border: 0; border-radius: 4px; background: var(--code); color: var(--accent); font: 13px/1.5 Consolas, Menlo, monospace; cursor: pointer; overflow-wrap: anywhere; }
+.sh-host:hover { color: var(--accent); text-decoration: underline; }
+
+/* La card se levanta y marca su borde al pasar el mouse. */
+.uk-card-hover { border: 1px solid transparent; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.uk-card-default.uk-card-hover:hover { border-color: var(--accent); background: var(--surface); box-shadow: 0 14px 28px rgba(0, 40, 70, .22); transform: translateY(-5px); }
+
+/* Notificaciones. Aparecen debajo del navbar. */
+.uk-notification { top: 80px; }
+.uk-notification-message { border: 1px solid var(--border); border-left: 4px solid var(--on); border-radius: 5px; background: var(--surface); color: var(--text); font-size: 16px; box-shadow: 0 10px 28px rgba(0, 0, 0, .25); }
+.uk-notification-message-danger { border-left-color: var(--off); }
+
+/* Tooltips */
+.uk-tooltip { max-width: none; padding: 5px 10px; border-radius: 4px; background: #182033; color: #fff; font-size: 13px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+[data-theme="dark"] .uk-tooltip { background: #e8eef6; color: #182033; }
+
+/* Filtro de proyectos por tipo */
+.sh-tags { gap: 8px; margin-top: 12px; }
+.sh-tags .uk-label { padding: 3px 12px; border: 1px solid rgba(255, 255, 255, .35); cursor: pointer; transition: opacity .2s, box-shadow .2s; }
+.sh-tags .uk-label:hover { border-color: #fff; }
+.sh-tags:has([aria-pressed="true"]) [aria-pressed="false"] { opacity: .55; }
+.sh-tags [aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
+
+/* Tabla de proyectos. La fila reacciona al mouse igual que las cards. */
+.sh-table { padding: 6px 20px 12px; }
+.sh-table .uk-table { border-collapse: separate; border-spacing: 0; }
+.sh-table tbody td { border-top: 1px solid var(--border); }
+.sh-table tbody tr { border-radius: 5px; outline: 1px solid transparent; outline-offset: -1px; cursor: pointer; transition: transform .2s, outline-color .2s, box-shadow .2s; }
+.sh-table tbody tr:hover { outline-color: var(--accent); background: var(--surface); box-shadow: 0 8px 20px rgba(0, 40, 70, .22); transform: translateY(-3px); }
+.sh-laravel { background: #c9402b; }
+.sh-php { background: #5a68ad; }
+.sh-node { background: #33753a; }
+.sh-docker { background: #1c60ec; }
+.sh-html { background: #a8530a; }
+.sh-carpeta { background: #5f6f84; }
+
+/* Skeleton mientras se actualizan las cards o las filas. No cambia el tamaño del contenido. */
+.sh-loading [data-service],
+.sh-loading #projects tr { pointer-events: none; }
+.sh-loading [data-service] :is(h2, p) { width: fit-content; clip-path: inset(2px 0 round 5px); }
+.sh-loading :is([data-service] :is(.sh-icon, .sh-status, h2, p, .sh-host, .uk-button), #projects td > *) {
+  border-color: transparent;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--skeleton) 35%, var(--shine) 50%, var(--skeleton) 65%) 0 0 / 300% 100%;
+  color: transparent !important;
+  animation: sh-shine 1.2s linear infinite;
+}
+.sh-loading :is([data-service], #projects td) svg { visibility: hidden; }
+@keyframes sh-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Sin movimiento para quien lo pide en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  .uk-card-default.uk-card-hover:hover { transform: none; }
+  .sh-table tbody tr:hover { transform: none; }
+  .sh-loading :is([data-service] :is(.sh-icon, .sh-status, h2, p, .sh-host, .uk-button), #projects td > *) { animation: none; }
+}

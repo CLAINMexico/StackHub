@@ -54,7 +54,7 @@ La primera vez tarda varios minutos, porque descarga y construye las imágenes.
 
 | Contenedor | Incluye | Desde tu equipo |
 |---|---|---|
-| `php` | PHP, Apache, Composer y Git | http://localhost y https://localhost |
+| `php` | Dashboard, PHP, Apache, Composer y Git | http://localhost y https://localhost |
 | `node` | Node.js, PNPM y Git | http://localhost:3000 y http://localhost:5173 (Vite) |
 | `postgres` | PostgreSQL | `localhost`, puerto `5432` |
 | `mysql` | MySQL | `localhost`, puerto `3306` |
@@ -72,6 +72,21 @@ La primera vez tarda varios minutos, porque descarga y construye las imágenes.
 | Entrar al contenedor de Node | `docker exec -it node bash` |
 | Ver el estado de los contenedores | `docker compose ps` |
 | Ver los logs de un contenedor | `docker compose logs -f php` |
+
+### Dashboard
+
+Abre http://localhost, o el host que apunte a toda tu carpeta de proyectos:
+
+| Página | Qué muestra |
+|---|---|
+| `/` y `/servicios` | Los servicios de `COMPOSE_PROFILES`, con su versión, su dirección y si están encendidos |
+| `/proyectos` | Las carpetas de `PROJECTS_PATH`, de la más reciente a la más antigua, con buscador y filtro por tipo |
+| `/servicios/php/phpinfo` | La configuración y las extensiones de PHP |
+
+- Las direcciones de Node, Mailpit y MinIO usan el host que tengan en [`APACHE_HOSTS`](#hosts-locales-con-https). Las de las bases y Redis usan `DASHBOARD_DB_HOST`.
+- No uses `servicios` ni `proyectos` como nombre de una carpeta de proyecto: se abriría la página del dashboard.
+- Si tu carpeta de proyectos tiene su propio `index.php` o `index.html`, la portada muestra el tuyo.
+- El dashboard no muestra passwords, pero la página de `phpinfo` sí muestra datos técnicos de tu ambiente. Tenlo en cuenta si cambias `BIND_ADDRESS` para dar acceso a otros equipos.
 
 ### Proyectos
 
@@ -156,6 +171,8 @@ No hace falta reconstruir las imágenes. El comando depende de lo que cambies:
 | Hosts, puertos, rutas o límites de PHP en `.env` | `docker compose up -d` |
 | Solo un certificado | `docker compose restart php` |
 | Una versión en `.env` o un archivo de `docker/` | `docker compose up -d --build` |
+
+Cada imagen lleva su versión, por ejemplo `stackhub-postgres:19.0`. Al cambiar una versión, la imagen anterior se conserva hasta que la borres con `docker image rm`.
 
 Para confirmar que tus hosts se cargaron, revisa `docker compose logs php`.
 
@@ -282,6 +299,7 @@ Si un puerto ya está ocupado en tu equipo, cambia la variable `*_PORT` correspo
 |---|---|
 | `COMPOSE_PROFILES` | Bases y servicios que se levantan, separados con comas: `postgres`, `mysql`, `mssql`, `mongo`, `redis`, `mailpit` y `minio`. |
 | `MSSQL_MEMORY_LIMIT_MB` y `MONGO_CACHE_SIZE_GB` | Memoria máxima de SQL Server (al menos `2000`) y de la caché de MongoDB. |
+| `DASHBOARD_DB_HOST` | Si agregaste un host para tus bases en el archivo `hosts` de tu equipo, por ejemplo `mi-db.test`. Es el que muestra el dashboard. |
 | `CONTAINER_PREFIX` | Si necesitas un prefijo en los contenedores, por ejemplo `mi-prefijo-php`. Quita el `#` para activarla. |
 | `BIND_ADDRESS` | `127.0.0.1` permite conexiones solo desde tu equipo. Usa `0.0.0.0` para permitir otros equipos de tu red. |
 | `DEV_UID` y `DEV_GID` | En Linux, usa los valores de `id -u` e `id -g`. En Windows y macOS no se cambian. |
