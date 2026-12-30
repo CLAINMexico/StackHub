@@ -1,5 +1,31 @@
 # CHANGELOG | StackHub
 
+## **`v.1.0.0`**
+
+### Resumen
+
+Primera versión estable de **`StackHub`**: ambiente de desarrollo completo con **PHP**, **Node**, cuatro bases de datos, **Redis**, **Mailpit**, **MinIO** y dashboard.
+
+---
+
+### Cambios
+
+- Se agrega **msmtp** en el contenedor **php**, para que la función `mail()` entregue los correos a **Mailpit**.
+
+---
+
+### Mejoras
+
+- Se aclara en **README.md** el uso de `CONTAINER_PREFIX` en los comandos y el alcance de `BIND_ADDRESS`.
+
+---
+
+### Correcciones
+
+- Se corrige la función `mail()` de PHP, que no enviaba correos.
+
+---
+
 ## **`v.0.5.0`**
 
 ### Resumen

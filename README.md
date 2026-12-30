@@ -226,7 +226,7 @@ También se eligen en `COMPOSE_PROFILES`. Desde tu código en `php` o `node` usa
 | Mailpit (SMTP) | `mailpit`, puerto `1025` | Sin usuario, password ni cifrado |
 | MinIO (S3) | `http://minio:9000` | `MINIO_ROOT_USER` y `MINIO_ROOT_PASSWORD` de `.env` |
 
-- **Mailpit** guarda los correos que envían tus proyectos y nunca los entrega. Revísalos en http://localhost:8025.
+- **Mailpit** guarda los correos que envían tus proyectos y nunca los entrega. Revísalos en http://localhost:8025. La función `mail()` de PHP ya los envía ahí, sin configurar nada.
 - **MinIO** no trae buckets: crea el primero en la consola, http://localhost:9001. En tu cliente S3 usa la región `us-east-1` y activa las rutas con el bucket (`use_path_style_endpoint` en Laravel).
 - **Con tu propio host y HTTPS:** agrégalos a [`APACHE_HOSTS`](#hosts-locales-con-https), uno por página: `mi-correo.test=mailpit:8025,mi-minio.test=minio:9001,mi-s3.test=minio:9000`. Redis no lo necesita, porque no tiene página web.
 
@@ -300,8 +300,8 @@ Si un puerto ya está ocupado en tu equipo, cambia la variable `*_PORT` correspo
 | `COMPOSE_PROFILES` | Bases y servicios que se levantan, separados con comas: `postgres`, `mysql`, `mssql`, `mongo`, `redis`, `mailpit` y `minio`. |
 | `MSSQL_MEMORY_LIMIT_MB` y `MONGO_CACHE_SIZE_GB` | Memoria máxima de SQL Server (al menos `2000`) y de la caché de MongoDB. |
 | `DASHBOARD_DB_HOST` | Si agregaste un host para tus bases en el archivo `hosts` de tu equipo, por ejemplo `mi-db.test`. Es el que muestra el dashboard. |
-| `CONTAINER_PREFIX` | Si necesitas un prefijo en los contenedores, por ejemplo `mi-prefijo-php`. Quita el `#` para activarla. |
-| `BIND_ADDRESS` | `127.0.0.1` permite conexiones solo desde tu equipo. Usa `0.0.0.0` para permitir otros equipos de tu red. |
+| `CONTAINER_PREFIX` | Si necesitas un prefijo en los contenedores, por ejemplo `mi-prefijo-php`. Quita el `#` para activarla y usa ese nombre en los comandos `docker exec`. |
+| `BIND_ADDRESS` | `127.0.0.1` permite conexiones solo desde tu equipo. Con `0.0.0.0` cualquier equipo de tu red puede entrar a todos los servicios, también a las bases. |
 | `DEV_UID` y `DEV_GID` | En Linux, usa los valores de `id -u` e `id -g`. En Windows y macOS no se cambian. |
 | `PNPM_NODE_LINKER` | `hoisted` funciona en cualquier equipo. Los monorepos de PNPM necesitan enlaces simbólicos; donde estén permitidos, puedes usar `isolated`, el modo normal de PNPM. |
 | `PHP_SHORT_OPEN_TAG` | Usa `On` solo si un proyecto antiguo abre PHP con `<?` en lugar de `<?php`. |

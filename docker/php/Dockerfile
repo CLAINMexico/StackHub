@@ -45,6 +45,7 @@ RUN chmod 644 /etc/apt/keyrings/microsoft.asc; \
         libssl-dev \
         libwebp-dev \
         libzip-dev \
+        msmtp \
         msodbcsql18 \
         nano \
         openssh-client \
