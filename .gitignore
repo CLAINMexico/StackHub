@@ -1,62 +1,88 @@
 # =================================================================================
-# Dependencies
-# =================================================================================
-
-# Dependencias instaladas localmente por Node.js / pnpm.
-node_modules
-
-# Store local de pnpm cuando se genera dentro del proyecto.
-.pnpm-store
-
-
-# =================================================================================
-# Build outputs
-# =================================================================================
-
-# Salidas de compilación generadas por TypeScript, bundlers o herramientas futuras.
-dist
-build
-
-# Cache de TurboRepo si se integra o ejecuta en el monorepo.
-.turbo
-
-
-# =================================================================================
 # Environment files
 # =================================================================================
 
-# Variables de entorno locales.
-# Estos archivos pueden contener secretos, credenciales o valores sensibles.
+# Variables de entorno locales. Pueden contener secretos o credenciales.
 .env
-.env.local
-.env.*.local
+.env.*
 
-# Configuración local real de J.A.R.V.I.S.
-# El repo debe versionar archivos de ejemplo, no settings.json reales.
-settings.json
+# La plantilla sí se versiona.
+!.env.example
+
+# Ajustes personales de Docker Compose de cada desarrollador.
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yaml
+docker-compose.override.yml
+
+
+# =================================================================================
+# Secrets
+# =================================================================================
+
+# Llaves privadas y certificados.
+*.key
+*.pem
+*.p12
+*.pfx
+
+
+# =================================================================================
+# Local data
+# =================================================================================
+
+# Proyectos, datos y respaldos, por si PROJECTS_PATH o VOLUMES_PATH apuntan aquí.
+/[Pp]rojects/
+/[Vv]olumes/
+/[Bb]ackups/
+
+# Respaldos de bases de datos.
+# Los .sql no se ignoran, porque el proyecto puede incluir scripts de inicialización.
+*.bak
+*.dump
+*.sql.gz
+
+
+# =================================================================================
+# Dependencies
+# =================================================================================
+
+# Dependencias de Node.js / pnpm.
+node_modules/
+.pnpm-store/
+
+# Dependencias de PHP / Composer.
+vendor/
+
+
+# =================================================================================
+# Logs and temporary files
+# =================================================================================
+
+*.log
+*.tmp
 
 
 # =================================================================================
 # Operating system files
 # =================================================================================
 
-# Archivos generados automáticamente por macOS.
+# macOS.
 .DS_Store
 
-
-# =================================================================================
-# Test and coverage outputs
-# =================================================================================
-
-# Reportes de cobertura generados por herramientas de testing.
-coverage
+# Windows.
+Thumbs.db
+desktop.ini
 
 
 # =================================================================================
-# VS Code
+# Code editors
 # =================================================================================
 
-# Ignora configuración local de VS Code.
+# JetBrains (PhpStorm, WebStorm).
+.idea/
+
+# Configuración local de VS Code.
 .vscode/*
 
 # Permite versionar recomendaciones de extensiones del proyecto.

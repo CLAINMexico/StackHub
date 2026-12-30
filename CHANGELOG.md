@@ -1,5 +1,34 @@
 # CHANGELOG | StackHub
 
+## **`v.0.1.2`**
+
+### Resumen
+
+Se agrega la plantilla de variables de entorno **.env.example** y se documenta cómo configurar el ambiente local.
+
+---
+
+### Cambios
+
+- Se agrega **.env.example** con las variables del proyecto, organizadas por secciones.
+- Se agrega la sección **Configuración del `.env`** en **README.md**.
+
+---
+
+### Mejoras
+
+- Se permite adaptar rutas, puertos y versiones al equipo de cada desarrollador desde un solo archivo.
+- Se amplía **.gitignore** para proteger secretos, datos locales y respaldos.
+- Se retiran de **.gitignore** las reglas de compilación y pruebas que no aplican al proyecto.
+
+---
+
+### Correcciones
+
+- Se elimina de **.gitignore** la regla de `settings.json`, que no corresponde a este proyecto.
+
+---
+
 ## **`v.0.1.1`**
 
 ### Resumen
