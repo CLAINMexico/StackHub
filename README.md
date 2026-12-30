@@ -310,8 +310,13 @@ Si un puerto ya está ocupado en tu equipo, cambia la variable `*_PORT` correspo
 
 ## Licencia
 
-Este proyecto es privado y propietario.
+Copyright 2026 CLAIN México, S.A. de C.V.
 
-Copyright (c) CLAIN México, S.A. de C.V.
+El código de StackHub es libre y gratuito, con la licencia [Apache 2.0](LICENSE). Puedes usarlo, modificarlo y compartirlo, también en proyectos comerciales. Si lo distribuyes, conserva los archivos **LICENSE** y **NOTICE**, que dan crédito a CLAIN México, e indica qué archivos modificaste.
 
-Todos los derechos reservados.
+**Nombre y logos:** la licencia no incluye el nombre ni los logos de StackHub y de CLAIN México.
+
+- Puedes conservarlos al usar StackHub o al compartirlo sin cambios, y mencionarlos para decir de dónde viene tu versión.
+- Si distribuyes una versión modificada, usa otro nombre y otro logo, para que no se confunda con la oficial.
+
+Los programas que se instalan en los contenedores, como MySQL o SQL Server, tienen sus propias licencias.

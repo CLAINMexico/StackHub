@@ -1,5 +1,33 @@
 # CHANGELOG | StackHub
 
+## **`v.1.0.1`**
+
+### Resumen
+
+**`StackHub`** pasa a ser de código abierto, con la licencia **Apache 2.0**.
+
+---
+
+### Cambios
+
+- Se agrega **LICENSE** con el texto oficial de la licencia **Apache 2.0**.
+- Se agrega **NOTICE** con la autoría de **CLAIN México, S.A. de C.V.**
+- Se actualiza la sección **Licencia** de **README.md**, con las reglas de uso del nombre y los logos.
+
+---
+
+### Mejoras
+
+- No aplica.
+
+---
+
+### Correcciones
+
+- No aplica.
+
+---
+
 ## **`v.1.0.0`**
 
 ### Resumen
