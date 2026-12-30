@@ -1,0 +1,7 @@
+# =================================================================================
+# Saltos de línea
+# =================================================================================
+# Git usa siempre LF en los archivos de texto, también en Windows. Un script con
+# saltos de línea de Windows (CRLF) puede fallar dentro de los contenedores.
+
+* text=auto eol=lf

@@ -1,0 +1,36 @@
+{
+  // =================================================================================
+  // Archivos
+  // =================================================================================
+  // Codificación única, para que los acentos se vean igual en todos los equipos.
+  "files.encoding": "utf8",
+  // Saltos de línea de Linux (LF). Docker los necesita en scripts y configuraciones.
+  "files.eol": "\n",
+  // Limpieza al guardar: sin espacios sobrantes y con una sola línea final.
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  // =================================================================================
+  // Editor
+  // =================================================================================
+  // Sangría de 2 espacios, sin adivinarla a partir de cada archivo.
+  "editor.detectIndentation": false,
+  "editor.insertSpaces": true,
+  "editor.tabSize": 2,
+  // Evita que una extensión reacomode archivos completos al guardar.
+  "editor.formatOnSave": false,
+  // =================================================================================
+  // Excepciones por lenguaje
+  // =================================================================================
+  // PHP y Dockerfile usan sangría de 4 espacios.
+  "[php]": {
+    "editor.tabSize": 4
+  },
+  "[dockerfile]": {
+    "editor.tabSize": 4
+  },
+  // En Markdown, dos espacios al final de una línea son un salto de línea.
+  "[markdown]": {
+    "files.trimTrailingWhitespace": false
+  }
+}

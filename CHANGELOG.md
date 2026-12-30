@@ -1,5 +1,33 @@
 # CHANGELOG | StackHub
 
+## **`v.0.1.3`**
+
+### Resumen
+
+Se define la configuración compartida de **VS Code** y de **Git** para que los archivos se manejen igual en todos los equipos.
+
+---
+
+### Cambios
+
+- Se agrega la configuración del proyecto en **.vscode/settings.json**.
+- Se agrega **.gitattributes** para usar saltos de línea LF en los archivos de texto.
+
+---
+
+### Mejoras
+
+- Se unifican la codificación, la sangría y la limpieza de archivos al guardar.
+- Se evitan fallas en los contenedores por saltos de línea de Windows (CRLF).
+
+---
+
+### Correcciones
+
+- No aplica.
+
+---
+
 ## **`v.0.1.2`**
 
 ### Resumen
