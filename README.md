@@ -46,6 +46,126 @@ Antes de continuar, ajusta los valores a tu equipo como se indica en [Configurac
 docker compose up -d --build
 ```
 
+La primera vez tarda varios minutos, porque descarga y construye las imágenes.
+
+---
+
+## Uso diario
+
+| Contenedor | Incluye | Desde tu equipo |
+|---|---|---|
+| `php` | PHP, Apache, Composer y Git | http://localhost y https://localhost |
+| `node` | Node.js, PNPM y Git | http://localhost:3000 y http://localhost:5173 (Vite) |
+
+| Para | Comando |
+|---|---|
+| Levantar el ambiente | `docker compose up -d` |
+| Detener el ambiente | `docker compose stop` |
+| Entrar al contenedor de PHP | `docker exec -it php bash` |
+| Entrar al contenedor de Node | `docker exec -it node bash` |
+| Ver el estado de los contenedores | `docker compose ps` |
+| Ver los logs de un contenedor | `docker compose logs -f php` |
+
+### Proyectos
+
+La carpeta de `PROJECTS_PATH` se ve en `/var/www/html` dentro de los dos contenedores.
+
+- **PHP con carpeta `public`** (Laravel, Symfony): `mi-app` abre en http://mi-app.localhost.
+- **PHP simple:** `mi-app` abre en http://localhost/mi-app.
+- **Node:** la aplicación debe escuchar en `0.0.0.0`, en el puerto `3000` o en el `5173` si usa Vite.
+
+En Windows instala los paquetes de Node con `pnpm`. `npm` puede fallar, porque necesita enlaces simbólicos y Windows no siempre los permite.
+
+Apache bloquea los archivos y carpetas ocultos, como `.env` y `.git`.
+
+### Hosts locales con HTTPS
+
+Puedes abrir tus proyectos con un dominio propio, por ejemplo https://mi-api.test.
+
+**1. Define tus hosts en `.env`.** El formato es `dominio=destino`, separados con comas. El destino es una carpeta de `PROJECTS_PATH` o una aplicación de Node:
+
+```env
+APACHE_HOSTS="mi-api.test=mi-api/public,mi-app.test=node:3000"
+```
+
+Para que un dominio muestre toda la carpeta de proyectos, como `localhost`, usa un punto como destino: `mi-ambiente.test=.`
+
+**2. Agrégalos al archivo `hosts` de tu equipo,** con permisos de administrador. En Windows es `C:\Windows\System32\drivers\etc\hosts`; en Linux y macOS, `/etc/hosts`:
+
+```text
+127.0.0.1 mi-api.test
+127.0.0.1 mi-app.test
+```
+
+**3. Crea los certificados de confianza** con [mkcert](https://github.com/FiloSottile/mkcert). Solo la primera vez, instálalo y registra su autoridad de certificados en tu equipo. En Windows, abre una terminal nueva después de instalarlo:
+
+```bash
+# Windows. En macOS usa: brew install mkcert
+winget install FiloSottile.mkcert
+```
+
+```bash
+mkcert -install
+```
+
+Desde tu carpeta `CERTS_PATH`, crea una carpeta por dominio. Los archivos llevan el mismo nombre que la carpeta, terminados en `.cert.pem` y `.key.pem`:
+
+```bash
+mkdir localhost
+mkcert -cert-file localhost/localhost.cert.pem -key-file localhost/localhost.key.pem localhost
+
+mkdir mi-api.test
+mkcert -cert-file mi-api.test/mi-api.test.cert.pem -key-file mi-api.test/mi-api.test.key.pem mi-api.test
+
+mkdir mi-app.test
+mkcert -cert-file mi-app.test/mi-app.test.cert.pem -key-file mi-app.test/mi-app.test.key.pem mi-app.test
+```
+
+```text
+Certs
+├── localhost
+│   ├── localhost.cert.pem
+│   └── localhost.key.pem
+├── mi-api.test
+│   ├── mi-api.test.cert.pem
+│   └── mi-api.test.key.pem
+└── mi-app.test
+    ├── mi-app.test.cert.pem
+    └── mi-app.test.key.pem
+```
+
+Si un dominio no tiene certificado, HTTPS también funciona, pero el navegador muestra una advertencia.
+
+**4. Aplica los cambios:**
+
+```bash
+docker compose up -d
+```
+
+No hace falta reconstruir las imágenes. El comando depende de lo que cambies:
+
+| Si cambias | Ejecuta |
+|---|---|
+| Hosts, puertos, rutas o límites de PHP en `.env` | `docker compose up -d` |
+| Solo un certificado | `docker compose restart php` |
+| Una versión en `.env` o un archivo de `docker/` | `docker compose up -d --build` |
+
+Para confirmar que tus hosts se cargaron, revisa `docker compose logs php`.
+
+- Usa dominios `.test`, que están reservados para pruebas. Con un dominio real, tu equipo deja de ver el sitio publicado mientras esté en tu archivo `hosts`.
+- Si cambias `APACHE_HTTPS_PORT`, agrega el puerto a la dirección, por ejemplo https://mi-api.test:8443.
+- Si usas Vite con un host propio, agrégalo a `server.allowedHosts` en su configuración.
+- El archivo `hosts` también sirve para las bases de datos. Con `127.0.0.1 mi-db.test` puedes usar `mi-db.test` como servidor en tu extensión de VS Code, con el puerto de cada base.
+
+### Git
+
+Los dos contenedores comparten la configuración de Git y las llaves SSH. Solo se configura una vez, desde cualquiera de ellos:
+
+```bash
+git config --global user.name "Tu nombre"
+git config --global user.email "tu@correo.com"
+```
+
 ---
 
 ## Configuración del `.env`
@@ -56,14 +176,15 @@ El archivo **`.env.example`** es una plantilla con valores de ejemplo. Los valor
 
 Son las únicas variables que siempre se deben cambiar. Usa diagonales normales (`/`), también en Windows.
 
-| Sistema | `PROJECTS_PATH` | `VOLUMES_PATH` |
-|---|---|---|
-| Windows | `"D:/Developments/Projects"` | `"D:/Developments/Volumes"` |
-| Linux | `"/home/usuario/projects"` | `"/home/usuario/volumes"` |
-| macOS | `"/Users/usuario/projects"` | `"/Users/usuario/volumes"` |
+| Sistema | `PROJECTS_PATH` | `VOLUMES_PATH` | `CERTS_PATH` |
+|---|---|---|---|
+| Windows | `"D:/Developments/Projects"` | `"D:/Developments/Volumes"` | `"D:/Developments/Certs"` |
+| Linux | `"/home/usuario/projects"` | `"/home/usuario/volumes"` | `"/home/usuario/certs"` |
+| macOS | `"/Users/usuario/projects"` | `"/Users/usuario/volumes"` | `"/Users/usuario/certs"` |
 
 - **`PROJECTS_PATH`**: carpeta donde están tus proyectos.
 - **`VOLUMES_PATH`**: carpeta donde se guardan los datos y respaldos de los servicios.
+- **`CERTS_PATH`**: carpeta donde se guardan los certificados HTTPS. Puede estar vacía.
 
 Dentro de `VOLUMES_PATH` crea estas carpetas:
 
@@ -102,9 +223,10 @@ Si un puerto ya está ocupado en tu equipo, cambia la variable `*_PORT` correspo
 
 | Variable | Cuándo cambiarla |
 |---|---|
-| `CONTAINER_PREFIX` | Si necesitas un prefijo en los contenedores, por ejemplo `clainmexico-postgres`. Quita el `#` para activarla. |
+| `CONTAINER_PREFIX` | Si necesitas un prefijo en los contenedores, por ejemplo `mi-prefijo-php`. Quita el `#` para activarla. |
 | `BIND_ADDRESS` | `127.0.0.1` permite conexiones solo desde tu equipo. Usa `0.0.0.0` para permitir otros equipos de tu red. |
-| `WORKSPACE_UID` y `WORKSPACE_GID` | En Linux, usa los valores de `id -u` e `id -g`. En Windows y macOS no se cambian. |
+| `DEV_UID` y `DEV_GID` | En Linux, usa los valores de `id -u` e `id -g`. En Windows y macOS no se cambian. |
+| `PNPM_NODE_LINKER` | `hoisted` funciona en cualquier equipo. Los monorepos de PNPM necesitan enlaces simbólicos; donde estén permitidos, puedes usar `isolated`, el modo normal de PNPM. |
 | `PHP_SHORT_OPEN_TAG` | Usa `On` solo si un proyecto antiguo abre PHP con `<?` en lugar de `<?php`. |
 
 ---

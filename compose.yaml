@@ -1,0 +1,111 @@
+# =================================================================================
+# StackHub | All your stacks. One hub.
+# =================================================================================
+# Define los contenedores del ambiente. Los valores vienen del archivo .env.
+#
+# Puertos: "${BIND_ADDRESS}:${X_PORT}:80" publica el puerto 80 del contenedor en el
+# puerto X_PORT de tu equipo. Entre contenedores se usa el nombre del servicio y su
+# puerto interno, por ejemplo php:80.
+#
+# Nombres: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-} agrega el prefijo y un guion
+# solo si CONTAINER_PREFIX está activo en .env.
+# =================================================================================
+
+name: ${COMPOSE_PROJECT_NAME:-stackhub}
+
+# Opciones comunes de todos los servicios.
+x-common: &common
+  # Se levanta de nuevo si falla o si se reinicia Docker, salvo que lo detengas tú.
+  restart: unless-stopped
+  networks:
+    - backend
+
+services:
+
+  # ===============================================================================
+  # PHP: Apache, PHP, Composer y Git
+  # ===============================================================================
+  php:
+    <<: *common
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}php
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-php
+    build:
+      context: ./docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION}
+        COMPOSER_VERSION: ${COMPOSER_VERSION}
+        PIE_VERSION: ${PIE_VERSION}
+        PHP_REDIS_VERSION: ${PHP_REDIS_VERSION}
+        PHP_MONGODB_VERSION: ${PHP_MONGODB_VERSION}
+        PHP_SQLSRV_VERSION: ${PHP_SQLSRV_VERSION}
+        DEV_UID: ${DEV_UID}
+        DEV_GID: ${DEV_GID}
+    environment:
+      TZ: ${TZ}
+      PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT}
+      PHP_UPLOAD_MAX_FILESIZE: ${PHP_UPLOAD_MAX_FILESIZE}
+      PHP_POST_MAX_SIZE: ${PHP_POST_MAX_SIZE}
+      PHP_MAX_EXECUTION_TIME: ${PHP_MAX_EXECUTION_TIME}
+      PHP_SHORT_OPEN_TAG: ${PHP_SHORT_OPEN_TAG}
+      APACHE_HOSTS: ${APACHE_HOSTS}
+    ports:
+      - "${BIND_ADDRESS}:${APACHE_HTTP_PORT}:80"
+      - "${BIND_ADDRESS}:${APACHE_HTTPS_PORT}:443"
+    volumes:
+      # Certificados HTTPS de tu equipo. El contenedor solo puede leerlos.
+      - ${CERTS_PATH}:/certs:ro
+      - ${PROJECTS_PATH}:/var/www/html
+      - ${DEV_HOME_DATA}:/home/dev
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/salud"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ===============================================================================
+  # Node: Node.js, PNPM y Git
+  # ===============================================================================
+  node:
+    <<: *common
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}node
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-node
+    build:
+      context: ./docker/node
+      args:
+        NODE_VERSION: ${NODE_VERSION}
+        PNPM_VERSION: ${PNPM_VERSION}
+        DEV_UID: ${DEV_UID}
+        DEV_GID: ${DEV_GID}
+    # Mantiene el contenedor encendido para que entres y ejecutes tus proyectos.
+    command: ["sleep", "infinity"]
+    # Permite que el contenedor se detenga al instante.
+    init: true
+    environment:
+      TZ: ${TZ}
+      # PNPM guarda sus descargas fuera de la carpeta de proyectos.
+      pnpm_config_store_dir: /home/dev/.pnpm-store
+      # Windows no siempre permite enlaces simbólicos. Con "hoisted" y "false", PNPM
+      # instala los paquetes sin necesitarlos.
+      pnpm_config_node_linker: ${PNPM_NODE_LINKER}
+      pnpm_config_prefer_symlinked_executables: "false"
+    ports:
+      - "${BIND_ADDRESS}:${NODE_PORT}:3000"
+      - "${BIND_ADDRESS}:${NODE_VITE_PORT}:5173"
+    volumes:
+      # Misma ruta que en php, para que ambos vean los proyectos en el mismo lugar.
+      - ${PROJECTS_PATH}:/var/www/html
+      - ${DEV_HOME_DATA}:/home/dev
+
+# =================================================================================
+# Red interna: los contenedores se encuentran entre sí por el nombre del servicio.
+# =================================================================================
+networks:
+  backend:
+
+# =================================================================================
+# Volúmenes administrados por Docker. "docker compose down -v" los BORRA.
+# =================================================================================
+volumes:
+  # Configuración de Git, llaves SSH e historial. La comparten php y node.
+  dev_home:

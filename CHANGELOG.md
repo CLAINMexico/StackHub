@@ -1,5 +1,39 @@
 # CHANGELOG | StackHub
 
+## **`v.0.2.0`**
+
+### Resumen
+
+Se agregan los primeros contenedores de **`StackHub`**: **php** y **node**, separados para actualizarlos y reiniciarlos de forma independiente.
+
+---
+
+### Cambios
+
+- Se agrega **compose.yaml** con los contenedores **php** y **node**.
+- Se agrega la imagen de **php** con Apache, Composer, Git y las extensiones de PHP.
+- Se agrega la imagen de **node** con PNPM y Git.
+- Se renombra la variable `APACHE_PORT` a `APACHE_HTTP_PORT` y se usa el puerto `80`.
+- Se reemplazan las variables `WORKSPACE_*` por `DEV_*` en **.env.example**.
+- Se agregan las variables `NODE_VITE_PORT`, `PNPM_NODE_LINKER`, `APACHE_HTTPS_PORT`, `APACHE_HOSTS` y `CERTS_PATH` en **.env.example**.
+- Se agrega la sección **Uso diario** en **README.md**.
+
+---
+
+### Mejoras
+
+- Se permite usar hosts locales con HTTPS, configurables desde **.env**.
+- Se comparten la configuración de Git y las llaves SSH entre los dos contenedores.
+- Se bloquea en Apache el acceso a archivos y carpetas ocultos, como `.env` y `.git`.
+
+---
+
+### Correcciones
+
+- No aplica.
+
+---
+
 ## **`v.0.1.3`**
 
 ### Resumen
