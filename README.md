@@ -56,6 +56,10 @@ La primera vez tarda varios minutos, porque descarga y construye las imágenes.
 |---|---|---|
 | `php` | PHP, Apache, Composer y Git | http://localhost y https://localhost |
 | `node` | Node.js, PNPM y Git | http://localhost:3000 y http://localhost:5173 (Vite) |
+| `postgres` | PostgreSQL | `localhost`, puerto `5432` |
+| `mysql` | MySQL | `localhost`, puerto `3306` |
+| `mssql` | SQL Server | `localhost`, puerto `1433` |
+| `mongo` | MongoDB | `localhost`, puerto `27017` |
 
 | Para | Comando |
 |---|---|
@@ -157,6 +161,41 @@ Para confirmar que tus hosts se cargaron, revisa `docker compose logs php`.
 - Si usas Vite con un host propio, agrégalo a `server.allowedHosts` en su configuración.
 - El archivo `hosts` también sirve para las bases de datos. Con `127.0.0.1 mi-db.test` puedes usar `mi-db.test` como servidor en tu extensión de VS Code, con el puerto de cada base.
 
+### Bases de datos
+
+**Elegir cuáles se levantan.** Deja en `.env` solo las que uses:
+
+```env
+COMPOSE_PROFILES=postgres,mysql
+```
+
+Para apagar una que ya está encendida, primero ejecuta `docker compose stop mysql` y después quítala de la lista.
+
+**Conectarte:**
+
+| Desde | Servidor | Puerto |
+|---|---|---|
+| Tu equipo (VS Code, DBeaver, SSMS, Compass) | `localhost`, o tu propio host | El `*_PORT` de `.env` |
+| Tu código en `php` o `node` | `postgres`, `mysql`, `mssql` o `mongo` | `5432`, `3306`, `1433` o `27017` |
+
+- El usuario, el password y la base inicial de cada una están en `.env`. Solo se aplican la primera vez que arranca, cuando todavía no tiene datos.
+- **SQL Server** usa un certificado propio: activa "Confiar en el certificado del servidor", o `TrustServerCertificate=1` en tu código. En SSMS el puerto va con coma: `localhost,1433`.
+- **MongoDB** necesita `authSource=admin`, por ejemplo `mongodb://usuario:password@localhost:27017/?authSource=admin`.
+
+**Respaldar y restaurar.** Cambia `postgres` por `mysql`, `mssql` o `mongo`:
+
+```bash
+# Respalda la base inicial, u otra si agregas su nombre al final
+docker exec postgres bash /scripts/backup.sh
+
+# Restaura un archivo de la carpeta "backups". Reemplaza los datos actuales
+docker exec postgres bash /scripts/restore.sh nombre-del-respaldo
+```
+
+Los respaldos quedan en la carpeta `backups` de cada base, dentro de `VOLUMES_PATH`.
+
+**Antes de cambiar la versión de una base, haz un respaldo.** Una versión mayor nueva puede no abrir los datos de la anterior.
+
 ### Git
 
 Los dos contenedores comparten la configuración de Git y las llaves SSH. Solo se configura una vez, desde cualquiera de ellos:
@@ -191,8 +230,7 @@ Dentro de `VOLUMES_PATH` crea estas carpetas:
 ```text
 Volumes
 ├── MicrosoftSQL
-│   ├── backups
-│   └── data
+│   └── backups
 ├── Mailpit
 │   └── data
 ├── MinIO
@@ -200,16 +238,20 @@ Volumes
 ├── MongoDB
 │   └── backups
 ├── MySQL
-│   ├── backups
-│   └── data
+│   └── backups
 ├── PostgreSQL
-│   ├── backups
-│   └── data
+│   └── backups
 └── Redis
     └── data
 ```
 
-Los datos de MongoDB se guardan en un volumen administrado por Docker (`MONGO_DATA=mongo_data`), porque MongoDB no soporta carpetas de Windows ni de macOS. En Linux puedes usar `"${VOLUMES_PATH}/MongoDB/data"`.
+Los datos de las bases se guardan en volúmenes administrados por Docker, y sus respaldos en `VOLUMES_PATH`.
+
+**Precaución:** `docker compose down -v` borra los datos de las bases. `docker compose down`, sin `-v`, los conserva.
+
+En Windows y macOS no guardes los datos de las bases en una carpeta: PostgreSQL y MongoDB pueden fallar, y todas escriben más lento. En Linux sí puedes hacerlo, por ejemplo con `POSTGRES_DATA="${VOLUMES_PATH}/PostgreSQL/data"`. Elígelo antes de guardar información, porque cambiarlo no mueve los datos.
+
+En Linux, SQL Server necesita permiso para escribir en su carpeta: `sudo chown -R 10001 MicrosoftSQL`, desde `VOLUMES_PATH`.
 
 ### Puertos
 
@@ -223,6 +265,8 @@ Si un puerto ya está ocupado en tu equipo, cambia la variable `*_PORT` correspo
 
 | Variable | Cuándo cambiarla |
 |---|---|
+| `COMPOSE_PROFILES` | Bases de datos que se levantan, separadas con comas: `postgres`, `mysql`, `mssql` y `mongo`. |
+| `MSSQL_MEMORY_LIMIT_MB` y `MONGO_CACHE_SIZE_GB` | Memoria máxima de SQL Server (al menos `2000`) y de la caché de MongoDB. |
 | `CONTAINER_PREFIX` | Si necesitas un prefijo en los contenedores, por ejemplo `mi-prefijo-php`. Quita el `#` para activarla. |
 | `BIND_ADDRESS` | `127.0.0.1` permite conexiones solo desde tu equipo. Usa `0.0.0.0` para permitir otros equipos de tu red. |
 | `DEV_UID` y `DEV_GID` | En Linux, usa los valores de `id -u` e `id -g`. En Windows y macOS no se cambian. |

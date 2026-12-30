@@ -9,6 +9,9 @@
 #
 # Nombres: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-} agrega el prefijo y un guion
 # solo si CONTAINER_PREFIX está activo en .env.
+#
+# Perfiles: un servicio con "profiles" solo se levanta si su nombre está en la
+# variable COMPOSE_PROFILES de .env.
 # =================================================================================
 
 name: ${COMPOSE_PROJECT_NAME:-stackhub}
@@ -30,6 +33,9 @@ services:
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}php
     image: ${COMPOSE_PROJECT_NAME:-stackhub}-php
     build:
+      # Sin estos metadatos, reconstruir sin cambios da la misma imagen y los contenedores
+      # conservan su nombre de imagen.
+      provenance: false
       context: ./docker/php
       args:
         PHP_VERSION: ${PHP_VERSION}
@@ -71,6 +77,7 @@ services:
     container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}node
     image: ${COMPOSE_PROJECT_NAME:-stackhub}-node
     build:
+      provenance: false
       context: ./docker/node
       args:
         NODE_VERSION: ${NODE_VERSION}
@@ -97,6 +104,168 @@ services:
       - ${PROJECTS_PATH}:/var/www/html
       - ${DEV_HOME_DATA}:/home/dev
 
+  # ===============================================================================
+  # PostgreSQL
+  # ===============================================================================
+  postgres:
+    <<: *common
+    profiles: ["postgres"]
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}postgres
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-postgres
+    build:
+      provenance: false
+      context: ./docker/postgres
+      args:
+        POSTGRES_VERSION: ${POSTGRES_VERSION}
+    networks:
+      backend:
+        aliases:
+          - ${POSTGRES_HOST}
+    environment:
+      TZ: ${TZ}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${BIND_ADDRESS}:${POSTGRES_PORT}:5432"
+    volumes:
+      # Desde la versión 18 se monta esta carpeta, no /var/lib/postgresql/data.
+      - ${POSTGRES_DATA}:/var/lib/postgresql
+      - ${POSTGRES_BACKUPS}:/backups
+      - ./docker/postgres/scripts:/scripts:ro
+    healthcheck:
+      # -h obliga a usar TCP: durante la inicialización solo responde el socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # ===============================================================================
+  # MySQL
+  # ===============================================================================
+  mysql:
+    <<: *common
+    profiles: ["mysql"]
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mysql
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mysql
+    build:
+      provenance: false
+      context: ./docker/mysql
+      args:
+        MYSQL_VERSION: ${MYSQL_VERSION}
+    networks:
+      backend:
+        aliases:
+          - ${MYSQL_HOST}
+    environment:
+      TZ: ${TZ}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "${BIND_ADDRESS}:${MYSQL_PORT}:3306"
+    volumes:
+      - ${MYSQL_DATA}:/var/lib/mysql
+      - ${MYSQL_BACKUPS}:/backups
+      - ./docker/mysql/scripts:/scripts:ro
+    healthcheck:
+      # MYSQL_PWD evita que el password aparezca en la lista de procesos.
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysqladmin ping -h 127.0.0.1 -u \"$$MYSQL_USER\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  # ===============================================================================
+  # SQL Server
+  # ===============================================================================
+  mssql:
+    <<: *common
+    profiles: ["mssql"]
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mssql
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mssql
+    build:
+      provenance: false
+      context: ./docker/mssql
+      args:
+        MSSQL_VERSION: ${MSSQL_VERSION}
+    # Microsoft solo publica esta imagen para procesadores x86-64.
+    platform: linux/amd64
+    networks:
+      backend:
+        aliases:
+          - ${MSSQL_HOST}
+    environment:
+      TZ: ${TZ}
+      ACCEPT_EULA: ${MSSQL_ACCEPT_EULA}
+      MSSQL_PID: ${MSSQL_PID}
+      MSSQL_SA_PASSWORD: ${MSSQL_PASSWORD}
+      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB}
+      # Con la carpeta de datos vacía, la imagen crea la base MSSQL_DB. Si MSSQL_USER no es
+      # "sa", también crea ese usuario.
+      MSSQL_DB: ${MSSQL_DATABASE}
+      MSSQL_USER: ${MSSQL_USER}
+      MSSQL_PASSWORD: ${MSSQL_PASSWORD}
+      # La usan los scripts de respaldo.
+      MSSQL_DATABASE: ${MSSQL_DATABASE}
+      MSSQL_BACKUP_DIR: /backups
+    ports:
+      - "${BIND_ADDRESS}:${MSSQL_PORT}:1433"
+    volumes:
+      - ${MSSQL_DATA}:/var/opt/mssql
+      - ${MSSQL_BACKUPS}:/backups
+      - ./docker/mssql/scripts:/scripts:ro
+    healthcheck:
+      # -C acepta el certificado autofirmado que genera el contenedor.
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -d \"$$MSSQL_DATABASE\" -Q 'SELECT 1' -o /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 120s
+
+  # ===============================================================================
+  # MongoDB
+  # ===============================================================================
+  mongo:
+    <<: *common
+    profiles: ["mongo"]
+    container_name: ${CONTAINER_PREFIX:+${CONTAINER_PREFIX}-}mongo
+    image: ${COMPOSE_PROJECT_NAME:-stackhub}-mongo
+    build:
+      provenance: false
+      context: ./docker/mongo
+      args:
+        MONGO_VERSION: ${MONGO_VERSION}
+    # Limita la memoria que MongoDB reserva para su caché.
+    command: ["--wiredTigerCacheSizeGB", "${MONGO_CACHE_SIZE_GB}"]
+    networks:
+      backend:
+        aliases:
+          - ${MONGO_HOST}
+    environment:
+      TZ: ${TZ}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    ports:
+      - "${BIND_ADDRESS}:${MONGO_PORT}:27017"
+    volumes:
+      - ${MONGO_DATA}:/data/db
+      - ${MONGO_BACKUPS}:/backups
+      - ./docker/mongo/scripts:/scripts:ro
+    # La imagen declara esta carpeta como volumen, pero aquí no se usa. Así Docker no crea
+    # un volumen sin nombre cada vez que se recrea el contenedor.
+    tmpfs:
+      - /data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
 # =================================================================================
 # Red interna: los contenedores se encuentran entre sí por el nombre del servicio.
 # =================================================================================
@@ -109,3 +278,9 @@ networks:
 volumes:
   # Configuración de Git, llaves SSH e historial. La comparten php y node.
   dev_home:
+  # Datos de las bases. Cada uno se usa solo si su variable *_DATA de .env tiene ese
+  # nombre, en lugar de una carpeta.
+  postgres_data:
+  mysql_data:
+  mssql_data:
+  mongo_data:

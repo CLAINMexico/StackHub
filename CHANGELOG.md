@@ -1,5 +1,38 @@
 # CHANGELOG | StackHub
 
+## **`v.0.3.0`**
+
+### Resumen
+
+Se agregan las bases de datos de **`StackHub`**: **PostgreSQL**, **MySQL**, **SQL Server** y **MongoDB**, cada una en su propio contenedor.
+
+---
+
+### Cambios
+
+- Se agregan los contenedores **postgres**, **mysql**, **mssql** y **mongo** en **compose.yaml**.
+- Se crea la base inicial de SQL Server la primera vez que se levanta.
+- Se agregan scripts para respaldar y restaurar cada base de datos.
+- Se agregan las variables `COMPOSE_PROFILES` y `MONGO_CACHE_SIZE_GB` en **.env.example**.
+- Se agrega la sección **Bases de datos** en **README.md**.
+
+---
+
+### Mejoras
+
+- Se permite elegir desde **.env** qué bases de datos se levantan.
+- Se nombran todas las imágenes con el nombre del proyecto, por ejemplo `stackhub-postgres`.
+- Se guardan los datos de las bases en volúmenes de Docker y los respaldos en `VOLUMES_PATH`.
+- Se cierra **SQL Server** correctamente al detener su contenedor.
+
+---
+
+### Correcciones
+
+- No aplica.
+
+---
+
 ## **`v.0.2.0`**
 
 ### Resumen
