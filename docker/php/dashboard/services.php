@@ -9,6 +9,8 @@
  *           puerto porque solo responde cuando ejecutas una aplicación.
  * - target: destino que se busca en APACHE_HOSTS para mostrar su host.
  * - port:   puerto en tu equipo, para cuando no tiene un host.
+ * - https:  sin un host propio, abre por HTTPS en el dominio del dashboard y su puerto. La
+ *           aplicación debe servir HTTPS.
  * - button: texto del botón. "url" es su destino; si falta, abre la página del servicio.
  *           "tooltip" es el texto que aparece al poner el mouse sobre el botón.
  */
@@ -35,6 +37,7 @@ return [
         'check' => ['node', null],
         'target' => 'node:3000',
         'port' => env('NODE_PORT', '3000'),
+        'https' => true,
     ],
     'postgres' => [
         'name' => 'PostgreSQL',

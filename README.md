@@ -55,7 +55,7 @@ La primera vez tarda varios minutos, porque descarga y construye las imágenes.
 | Contenedor | Incluye | Desde tu equipo |
 |---|---|---|
 | `php` | Dashboard, PHP, Apache, Composer y Git | http://localhost y https://localhost |
-| `node` | Node.js, PNPM y Git | http://localhost:3000 y http://localhost:5173 (Vite) |
+| `node` | Node.js, PNPM y Git | http://localhost:3000 a http://localhost:3009, y http://localhost:5173 (Vite) |
 | `postgres` | PostgreSQL | `localhost`, puerto `5432` |
 | `mysql` | MySQL | `localhost`, puerto `3306` |
 | `mssql` | SQL Server | `localhost`, puerto `1433` |
@@ -83,7 +83,8 @@ Abre http://localhost, o el host que apunte a toda tu carpeta de proyectos:
 | `/proyectos` | Las carpetas de `PROJECTS_PATH`, de la más reciente a la más antigua, con buscador y filtro por tipo |
 | `/servicios/php/phpinfo` | La configuración y las extensiones de PHP |
 
-- Las direcciones de Node, Mailpit y MinIO usan el host que tengan en [`APACHE_HOSTS`](#hosts-locales-con-https). Las de las bases y Redis usan `DASHBOARD_DB_HOST`.
+- La dirección de Node siempre usa HTTPS, con el dominio que apunta a toda tu carpeta de proyectos y el puerto de la aplicación, por ejemplo https://mi-ambiente.test:3000. Sin ese dominio usa https://localhost:3000. Tu aplicación debe servir HTTPS con un certificado de ese dominio.
+- Si agregas un host para `node:3000`, Node usa ese host. Las direcciones de Mailpit y MinIO usan el host que tengan en [`APACHE_HOSTS`](#hosts-locales-con-https). Las de las bases y Redis usan `DASHBOARD_DB_HOST`.
 - No uses `servicios` ni `proyectos` como nombre de una carpeta de proyecto: se abriría la página del dashboard.
 - Si tu carpeta de proyectos tiene su propio `index.php` o `index.html`, la portada muestra el tuyo.
 - El dashboard no muestra passwords, pero la página de `phpinfo` sí muestra datos técnicos de tu ambiente. Tenlo en cuenta si cambias `BIND_ADDRESS` para dar acceso a otros equipos.
@@ -94,7 +95,7 @@ La carpeta de `PROJECTS_PATH` se ve en `/var/www/html` dentro de los dos contene
 
 - **PHP con carpeta `public`** (Laravel, Symfony): `mi-app` abre en http://mi-app.localhost.
 - **PHP simple:** `mi-app` abre en http://localhost/mi-app.
-- **Node:** la aplicación debe escuchar en `0.0.0.0`, en el puerto `3000` o en el `5173` si usa Vite.
+- **Node:** la aplicación debe escuchar en `0.0.0.0`, en un puerto del `3000` al `3009`, o en el `5173` si usa Vite. Usa un puerto distinto por aplicación para tener varias encendidas a la vez.
 
 En Windows instala los paquetes de Node con `pnpm`. `npm` puede fallar, porque necesita enlaces simbólicos y Windows no siempre los permite.
 
@@ -284,6 +285,8 @@ En Linux, SQL Server necesita permiso para escribir en su carpeta: `sudo chown -
 ### Puertos
 
 Si un puerto ya está ocupado en tu equipo, cambia la variable `*_PORT` correspondiente. Las variables `*_HOST` no se cambian.
+
+`NODE_APPS_PORTS` es un rango y siempre debe tener 9 puertos, porque corresponden del `3001` al `3009` del contenedor `node`. Por ejemplo, con `3101-3109` el `3001` del contenedor se abre en http://localhost:3101.
 
 ### Password de SQL Server
 

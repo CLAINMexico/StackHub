@@ -1,5 +1,34 @@
 # CHANGELOG | StackHub
 
+## **`v.1.1.0`**
+
+### Resumen
+
+El contenedor **node** publica un rango de puertos, para tener varias aplicaciones encendidas a la vez, y su dirección en el dashboard usa HTTPS.
+
+---
+
+### Cambios
+
+- Se publican los puertos `3001` a `3009` del contenedor **node**, además del `3000` y el `5173`.
+- Se agrega la variable `NODE_APPS_PORTS` en **.env.example**.
+- La dirección de **node** en el dashboard usa HTTPS, con el mismo dominio del dashboard y el puerto de la aplicación.
+- Se actualiza **README.md** con el uso de los puertos y la dirección de **node**.
+
+---
+
+### Mejoras
+
+- No aplica.
+
+---
+
+### Correcciones
+
+- No aplica.
+
+---
+
 ## **`v.1.0.1`**
 
 ### Resumen

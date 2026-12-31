@@ -48,4 +48,4 @@ RUN userdel --remove node; \
 USER dev
 
 WORKDIR /var/www/html
-EXPOSE 3000 5173
+EXPOSE 3000-3009 5173

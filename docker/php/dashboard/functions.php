@@ -68,9 +68,12 @@ function activeServices(): array
     foreach ($services as &$service) {
         if (isset($service['target'])) {
             $host = array_search($service['target'], localHosts(), true);
-            $service['page'] = $host !== false
-                ? siteUrl($host)
-                : 'http://localhost' . ($service['port'] === '80' ? '' : ":{$service['port']}");
+            $service['page'] = match (true) {
+                $host !== false => siteUrl($host),
+                // Mismo dominio que el dashboard; el puerto indica la aplicación.
+                $service['https'] ?? false => 'https://' . (array_search('.', localHosts(), true) ?: 'localhost') . ":{$service['port']}",
+                default => 'http://localhost' . ($service['port'] === '80' ? '' : ":{$service['port']}"),
+            };
         }
     }
 

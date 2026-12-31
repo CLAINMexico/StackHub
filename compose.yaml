@@ -121,6 +121,8 @@ services:
       pnpm_config_prefer_symlinked_executables: "false"
     ports:
       - "${BIND_ADDRESS}:${NODE_PORT}:3000"
+      # Un puerto por cada aplicación adicional.
+      - "${BIND_ADDRESS}:${NODE_APPS_PORTS:-3001-3009}:3001-3009"
       - "${BIND_ADDRESS}:${NODE_VITE_PORT}:5173"
     volumes:
       # Misma ruta que en php, para que ambos vean los proyectos en el mismo lugar.
